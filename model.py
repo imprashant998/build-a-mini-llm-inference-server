@@ -33,3 +33,25 @@ def top_k_filter(logits, k):
     mask = logits >= k_th_max
     return np.where(mask, logits, -np.inf)
 
+# Step 4 - top_p_filter
+def top_p_filter(logits, p):
+    # TODO: keep smallest set of tokens whose cumulative prob >= p, mask the rest to -inf.
+    # convert to softmax
+    shifted_logits = logits - np.max(logits, axis = -1, keepdims = True)
+    exp_shifted_logits = np.exp(shifted_logits)
+    probs = exp_shifted_logits/np.sum(exp_shifted_logits, axis = -1, keepdims = True)
+
+    sorted_index = np.argsort(-probs, axis = -1) # we get the descending order of the vocab index
+    sorted_probs = np.take_along_axis(probs, sorted_index, axis = -1) # I mean, we could have rudementally, sorted probs, but that is a waste of compute, given that we have argsort
+                                                                        # hence, better to use np.tak_along_axis
+    cummulative_probs = np.cumsum(sorted_probs, axis = -1)
+    # we can drop the terms after the cum sum exceeds p
+    
+    sorted_keep = np.ones_like(sorted_probs, dtype = bool)
+    sorted_keep[...,1:] = cummulative_probs[...,:-1] < p # not <= because, we strictly need to be within p
+
+    # Scatter mask back to original vocab order and mask logits to -inf
+    keep_mask = np.zeros_like(probs, dtype=bool)
+    np.put_along_axis(keep_mask, sorted_index, sorted_keep, axis=-1)
+    return np.where(keep_mask, logits, -np.inf)
+
