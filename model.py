@@ -119,3 +119,17 @@ def linear_projection(x, weight, bias=None):
 
     return x @ weight + bias if bias is not None else x @ weight
 
+# Step 12 - init_kv_cache
+import numpy as np
+
+def init_kv_cache(max_seq_len, d_model):
+    # TODO: allocate empty K and V buffers and a length counter for a single sequence
+    K = np.zeros((max_seq_len, d_model), dtype = np.float32)
+    V = np.zeros((max_seq_len, d_model), dtype = np.float32)
+    cache = dict()
+    length = 0
+    cache['K'] = K 
+    cache['V'] = V
+    cache['length'] = length
+    return cache
+
