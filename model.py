@@ -55,3 +55,9 @@ def top_p_filter(logits, p):
     np.put_along_axis(keep_mask, sorted_index, sorted_keep, axis=-1)
     return np.where(keep_mask, logits, -np.inf)
 
+# Step 5 - sample_from_probs
+def sample_from_probs(probs, rng):
+    # TODO: draw a single token id from the categorical distribution probs using rng
+    choice = rng.choice(len(probs),p=probs)
+    return int(choice)
+
