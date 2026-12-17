@@ -90,3 +90,16 @@ def encode_prompt(text, vocab, add_bos=True):
         encoded.append(token_id)
     return encoded
 
+# Step 9 - decode_tokens
+def decode_tokens(token_ids, vocab, skip_special=True):
+    # TODO: convert token ids back into a string using vocab['id_to_token'], optionally skipping specials.
+    id_to_token = vocab['id_to_token']
+    decoded = ""
+    for token_id in token_ids:
+        token = id_to_token[token_id]
+        if skip_special and len(token)>=2 and token[0] == '<' and token[-1] == '>':
+            continue
+        else:
+            decoded += token
+    return decoded
+
