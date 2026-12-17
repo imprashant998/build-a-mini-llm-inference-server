@@ -61,3 +61,8 @@ def sample_from_probs(probs, rng):
     choice = rng.choice(len(probs),p=probs)
     return int(choice)
 
+# Step 6 - greedy_select
+def greedy_select(logits):
+    # TODO: return the index of the maximum logit (ties -> lowest index).
+    return np.argmax(logits,axis = -1)
+
