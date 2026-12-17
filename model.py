@@ -66,3 +66,14 @@ def greedy_select(logits):
     # TODO: return the index of the maximum logit (ties -> lowest index).
     return np.argmax(logits,axis = -1)
 
+# Step 7 - build_vocab
+def build_vocab(corpus, special_tokens):
+    # TODO: build a character-level vocab; specials get the lowest ids, then sorted unique chars.
+    unique_char = sorted(set(''.join(corpus)))
+    id_to_token = special_tokens + unique_char
+    # the id is the index of the list and we can get the token in O(1) lookup; simple !!
+    # need a dict for token_to_id
+    token_to_id = {token:i for i,token in enumerate(id_to_token)}
+    return {'token_to_id':token_to_id,
+            'id_to_token':id_to_token}
+
