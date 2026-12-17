@@ -13,3 +13,10 @@ def stable_softmax(logits):
     exp_shifted_logits = np.exp(shifted_logits)
     return exp_shifted_logits / np.sum(exp_shifted_logits, axis = -1, keepdims = True)
 
+# Step 2 - apply_temperature
+def apply_temperature(logits, temperature):
+    # TODO: scale logits by 1 / temperature; if temperature <= 0, return logits unchanged (greedy).
+    if temperature <= 0:
+        return logits
+    return logits/temperature
+
