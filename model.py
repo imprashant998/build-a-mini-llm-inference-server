@@ -103,3 +103,13 @@ def decode_tokens(token_ids, vocab, skip_special=True):
             decoded += token
     return decoded
 
+# Step 10 - embed_tokens
+import numpy as np
+
+def embed_tokens(token_ids, embedding_matrix):
+    # TODO: return the (T, D) embedding rows for each token id in token_ids
+    token_ids = np.asarray(token_ids,dtype = int) # (T,)
+    # embedding_matrix is (V,D), each row i represent a vocabulary for token id i 
+    token_embeddings = embedding_matrix[token_ids] # T,D
+    return token_embeddings
+
