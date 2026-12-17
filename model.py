@@ -113,3 +113,9 @@ def embed_tokens(token_ids, embedding_matrix):
     token_embeddings = embedding_matrix[token_ids] # T,D
     return token_embeddings
 
+# Step 11 - linear_projection
+def linear_projection(x, weight, bias=None):
+    # TODO: Apply y = x @ weight + bias, with bias optional and broadcasting over leading axes.
+
+    return x @ weight + bias if bias is not None else x @ weight
+
