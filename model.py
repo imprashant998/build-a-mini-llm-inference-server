@@ -133,3 +133,19 @@ def init_kv_cache(max_seq_len, d_model):
     cache['length'] = length
     return cache
 
+# Step 13 - append_kv
+import numpy as np
+
+def append_kv(cache, k_new, v_new):
+    # TODO: write k_new and v_new into the cache starting at cache['length'] and bump length.
+    L = cache['length']
+    t = k_new.shape[0]
+    # Do not allocate a new K/V array via np.concatenate -- that defeats the purpose of preallocation and is much slower.
+    # hence, we pre-allocated the maximum KV caches up-front in init_kv_cache(max_seq_len, d_model)
+    cache['K'][L:L+t] = k_new
+    cache['V'][L:L+t] = v_new
+    cache['length'] = L + t
+    # t is the "prompt length" during pre-fill ; which is why it is cheaper; compute bound
+    # t is 1 during decode; expensive, as it becomes memory-bandwidth bound
+    return cache
+
