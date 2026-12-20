@@ -149,3 +149,20 @@ def append_kv(cache, k_new, v_new):
     # t is 1 during decode; expensive, as it becomes memory-bandwidth bound
     return cache
 
+# Step 14 - causal_attention
+import numpy as np
+
+def causal_attention(q, k, v, is_causal=True):
+    # TODO: scaled dot-product attention with optional causal mask, returns (Tq, D)
+    d = q.shape[-1]
+    score = q @ k.mT / (d**0.5) # .mT for batch matrix transpose, equivalent to .transpose(-1,2) in pytorch
+    # score is of shape (Tq , Tk) , for chunked pre-fill or decode only, it is no longer a square matrix, like it is for training
+    # so, we need to design the mask using offset, k = 1 + (Tk - Tq)
+    mask = np.triu(
+        np.ones( (score.shape[-2],score.shape[-1]) , dtype = bool),
+        k = 1 + k.shape[-2] - q.shape[-2]
+    ) # this mask will help to set -np.inf to the upper triangular positions in score
+    if is_causal:
+        score[mask] = -np.inf
+    return stable_softmax(score) @ v
+
