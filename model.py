@@ -155,7 +155,7 @@ import numpy as np
 def causal_attention(q, k, v, is_causal=True):
     # TODO: scaled dot-product attention with optional causal mask, returns (Tq, D)
     d = q.shape[-1]
-    score = q @ k.mT / (d**0.5) # .mT for batch matrix transpose, equivalent to .transpose(-1,2) in pytorch
+    score = q @ k.mT / (np.sqrt(d)) # .mT for batch matrix transpose, equivalent to .transpose(-1,2) in pytorch
     # score is of shape (Tq , Tk) , for chunked pre-fill or decode only, it is no longer a square matrix, like it is for training
     # so, we need to design the mask using offset, k = 1 + (Tk - Tq)
     mask = np.triu(
@@ -165,4 +165,28 @@ def causal_attention(q, k, v, is_causal=True):
     if is_causal:
         score[mask] = -np.inf
     return stable_softmax(score) @ v
+
+# Step 15 - model_prefill
+def model_prefill(token_ids, params):
+    # TODO: embed tokens, project Q/K/V, fill the KV cache, run causal attention, return last-position logits.
+    # params refers to the model having weights Wq, Wk, Wv, embeddings
+    Wq = params['Wq']
+    Wk = params['Wk']
+    Wv = params['Wv']
+    embeddings = params['embedding']
+    D = embeddings.shape[-1]
+    max_seq_len = params['max_seq_len']
+
+
+    x = embed_tokens(token_ids, embeddings)
+    Q, K, V = linear_projection(x,Wq) , linear_projection(x,Wk), linear_projection(x,Wv)
+    cache = init_kv_cache(max_seq_len, D)
+    cache = append_kv(cache, K, V) 
+    attention = causal_attention(Q, K, V) # T,D
+    Wo = params['Wo'] # in each attention block to mix the information coming out of attention ; mixing happens in the attention formula, but that happens between each token
+    # with Wo , we are lettign the dimensions to interact with each other. 
+    W_out = params['W_out'] # the the very end of the network
+    head =  linear_projection(attention, Wo)
+    logits = linear_projection(head[-1] , W_out)
+    return logits, cache
 
