@@ -190,3 +190,25 @@ def model_prefill(token_ids, params):
     logits = linear_projection(head[-1] , W_out)
     return logits, cache
 
+# Step 16 - model_decode_step
+def model_decode_step(token_id, cache, params):
+    """Advance generation by one token using the existing KV cache."""
+    # TODO: advance generation by one token using the existing KV cache and return next-token logits
+    # first thing first, token_id is a single fucking token (1,)
+    # get the embeddings
+    token_id = np.atleast_1d(token_id)
+    x = embed_tokens(token_id, params['embedding']) # (1,D)
+    q = linear_projection(x, params['Wq']) # (1,D)
+    k_new = linear_projection(x, params['Wk']) # (1,D)
+    v_new = linear_projection(x, params['Wv']) # (1,D)
+
+    # to get attention, we need the old K,V as well
+    cache = append_kv(cache, k_new, v_new)
+    length = cache['length']
+    # once, cache is updated , compute the attention
+    A = causal_attention(q, cache['K'][:length], cache['V'][:length]) # the computation itself shall happen all over again , sciling to :length is important because cache is pre-allcated
+                                                                    # (1,D) (length, D).T  (length, D) --> (1,D) 
+    H = linear_projection(A, params['Wo']) #  1,D
+    logits = linear_projection(H, params['W_out']) # (1,D) (D,V) --> (1,V)
+    return logits[0], cache # (V,) cache
+
