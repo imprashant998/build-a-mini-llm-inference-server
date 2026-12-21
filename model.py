@@ -237,3 +237,14 @@ def init_block_allocator(num_blocks, block_size, d_model):
         'd_model':d_model
     }
 
+# Step 19 - allocate_block
+def allocate_block(allocator, seq_id):
+    # TODO: pop one free block id and append it to allocator['seq_tables'][seq_id]; raise RuntimeError if OOM.
+    if len(allocator['free_list']) == 0:
+        raise RuntimeError("Out of memory !! Please re-schedule")
+    block_id = allocator['free_list'].pop()
+    if seq_id not in allocator['seq_tables']:
+        allocator['seq_tables'][seq_id] = []
+    allocator['seq_tables'][seq_id].append(block_id)
+    return block_id
+
