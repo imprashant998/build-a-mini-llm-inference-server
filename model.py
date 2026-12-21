@@ -212,3 +212,9 @@ def model_decode_step(token_id, cache, params):
     logits = linear_projection(H, params['W_out']) # (1,D) (D,V) --> (1,V)
     return logits[0], cache # (V,) cache
 
+# Step 17 - blocks_needed
+def blocks_needed(num_tokens, block_size):
+    # TODO: return the number of fixed-size blocks needed to store num_tokens tokens.
+    blocks_needed = (num_tokens + block_size - 1) // block_size
+    return blocks_needed
+
