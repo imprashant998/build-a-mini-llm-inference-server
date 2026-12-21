@@ -218,3 +218,22 @@ def blocks_needed(num_tokens, block_size):
     blocks_needed = (num_tokens + block_size - 1) // block_size
     return blocks_needed
 
+# Step 18 - init_block_allocator
+def init_block_allocator(num_blocks, block_size, d_model):
+    # TODO: build the paged KV allocator dict with K_blocks, V_blocks, free_list, seq_tables, and config.
+    K_blocks = np.zeros((num_blocks,block_size,d_model), dtype = np.float32)
+    V_blocks = np.zeros((num_blocks,block_size,d_model), dtype = np.float32)
+
+    # unused page indices
+    free_list = list(range(num_blocks)) # as we use the list, we can simply pop from the 
+    seq_tables = dict()
+    return {
+        'K_blocks':K_blocks,
+        'V_blocks':V_blocks,
+        'free_list':free_list,
+        'seq_tables':seq_tables,
+        'num_blocks':num_blocks,
+        'block_size':block_size,
+        'd_model':d_model
+    }
+
